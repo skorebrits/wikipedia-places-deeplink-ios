@@ -1,6 +1,12 @@
 # wikipedia-places-deeplink-ios
 Adds deep linking to a location in the Wikipedia iOS app. Includes an iOS app that demonstrates the feature.
 
+## Wikipedia source version
+The `Wikipedia` folder is based on a clone of [wikimedia/wikipedia-ios](https://github.com/wikimedia/wikipedia-ios):
+
+- Commit: [`18391d6f582499b03f02a24f64f360bb408ced41`](https://github.com/wikimedia/wikipedia-ios/commit/18391d6f582499b03f02a24f64f360bb408ced41) (2 December 2026)
+- Tags: `releases/2026.12.02`, `betas/6219`
+
 # Plan
 
 ## Wikipedia

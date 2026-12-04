@@ -3,6 +3,7 @@
 
 @import CoreSpotlight;
 @import MobileCoreServices;
+@import CoreLocation;
 
 NSString *const WMFNavigateToActivityNotification = @"WMFNavigateToActivityNotification";
 
@@ -62,16 +63,44 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
 + (instancetype)wmf_placesActivityWithURL:(NSURL *)activityURL {
     NSURLComponents *components = [NSURLComponents componentsWithURL:activityURL resolvingAgainstBaseURL:NO];
     NSURL *articleURL = nil;
+    NSString *latitude = nil;
+    NSString *longitude = nil;
+
     for (NSURLQueryItem *item in components.queryItems) {
         if ([item.name isEqualToString:@"WMFArticleURL"]) {
             NSString *articleURLString = item.value;
             articleURL = [NSURL URLWithString:articleURLString];
-            break;
+        } else if ([item.name isEqualToString:@"lon"]) {
+            longitude = item.value;
+        } else if ([item.name isEqualToString:@"lat"]) {
+            latitude = item.value;
         }
     }
+
     NSUserActivity *activity = [self wmf_pageActivityWithName:@"Places"];
     activity.webpageURL = articleURL;
+
+    if ([self wmf_isValidCoordinateValue:latitude] && [self wmf_isValidCoordinateValue:longitude]) {
+        CLLocationCoordinate2D location = CLLocationCoordinate2DMake([latitude doubleValue], [longitude doubleValue]);
+        if (CLLocationCoordinate2DIsValid(location)) {
+            NSMutableDictionary *userInfo = activity.userInfo ? [activity.userInfo mutableCopy] : [NSMutableDictionary dictionary];
+            userInfo[WMFPlacesLatitude] = @(location.latitude);
+            userInfo[WMFPlacesLongitude] = @(location.longitude);
+            activity.userInfo = [userInfo copy];
+        }
+    }
+
     return activity;
+}
+
++ (BOOL)wmf_isValidCoordinateValue:(nullable NSString *)string {
+    if (string.length == 0) {
+        return NO;
+    }
+    NSRegularExpression *regex = [NSRegularExpression regularExpressionWithPattern:@"^-?[0-9]+(\\.[0-9]+)?\\z"
+                                                                           options:0
+                                                                             error:nil];
+    return [regex firstMatchInString:string options:0 range:NSMakeRange(0, string.length)] != nil;
 }
 
 // The page name stays "Explore": it is the activity type of Handoff and Spotlight activities that

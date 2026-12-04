@@ -3,9 +3,10 @@
 
 @import CoreSpotlight;
 @import MobileCoreServices;
-@import CoreLocation;
 
 NSString *const WMFNavigateToActivityNotification = @"WMFNavigateToActivityNotification";
+static NSString * const WMFPlacesLatitude  = @"WMFPlacesLatitude";
+static NSString * const WMFPlacesLongitude  = @"WMFPlacesLongitude";
 
 // Use to suppress "User-facing text should use localized string macro" Analyzer warning
 // where appropriate.
@@ -314,6 +315,17 @@ __attribute__((annotate("returns_localized_nsstring"))) static inline NSString *
     } else {
         return self.webpageURL;
     }
+}
+
+- (CLLocationCoordinate2D)wmf_searchCoordinate {
+    NSNumber *latitude  = self.userInfo[WMFPlacesLatitude];
+    NSNumber *longitude = self.userInfo[WMFPlacesLongitude];
+
+    if (![latitude isKindOfClass:[NSNumber class]] || ![longitude isKindOfClass:[NSNumber class]]) {
+        return kCLLocationCoordinate2DInvalid;
+    }
+
+    return CLLocationCoordinate2DMake(latitude.doubleValue, longitude.doubleValue);
 }
 
 - (NSURL *)wmf_contentURL {

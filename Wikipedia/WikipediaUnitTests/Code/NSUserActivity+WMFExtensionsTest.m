@@ -62,8 +62,7 @@
     NSUserActivity *activity = [NSUserActivity wmf_activityForWikipediaScheme:url];
     XCTAssertEqual(activity.wmf_type, WMFUserActivityTypePlaces);
     XCTAssertEqualObjects(activity.webpageURL.absoluteString, testURLString);
-    XCTAssertNil(activity.userInfo[WMFPlacesLatitude]);
-    XCTAssertNil(activity.userInfo[WMFPlacesLongitude]);
+    XCTAssertFalse(CLLocationCoordinate2DIsValid(activity.wmf_searchCoordinate));
 }
 
 - (void)testPlacesURLWithCoordinates {
@@ -72,10 +71,10 @@
     NSURL *url = [NSURL URLWithString:[NSString stringWithFormat:@"wikipedia://places?lon=%.6f&lat=%.6f", longitude.doubleValue, latitude.doubleValue]];
     NSUserActivity *activity = [NSUserActivity wmf_activityForWikipediaScheme:url];
     XCTAssertEqual(activity.wmf_type, WMFUserActivityTypePlaces);
-    XCTAssertTrue([activity.userInfo[WMFPlacesLatitude] isKindOfClass:[NSNumber class]]);
-    XCTAssertTrue([activity.userInfo[WMFPlacesLongitude] isKindOfClass:[NSNumber class]]);
-    XCTAssertEqualWithAccuracy([activity.userInfo[WMFPlacesLatitude] doubleValue], latitude.doubleValue, 1e-6);
-    XCTAssertEqualWithAccuracy([activity.userInfo[WMFPlacesLongitude] doubleValue], longitude.doubleValue, 1e-6);
+    CLLocationCoordinate2D coordinate = activity.wmf_searchCoordinate;
+    XCTAssertTrue(CLLocationCoordinate2DIsValid(coordinate));
+    XCTAssertEqualWithAccuracy(coordinate.latitude, latitude.doubleValue, 1e-6);
+    XCTAssertEqualWithAccuracy(coordinate.longitude, longitude.doubleValue, 1e-6);
 }
 
 // The limits themselves are valid coordinates.
@@ -83,8 +82,10 @@
     NSURL *url = [NSURL URLWithString:@"wikipedia://places?lat=90&lon=-180"];
     NSUserActivity *activity = [NSUserActivity wmf_activityForWikipediaScheme:url];
     XCTAssertEqual(activity.wmf_type, WMFUserActivityTypePlaces);
-    XCTAssertEqualObjects(activity.userInfo[WMFPlacesLatitude], @90);
-    XCTAssertEqualObjects(activity.userInfo[WMFPlacesLongitude], @(-180));
+    CLLocationCoordinate2D coordinate = activity.wmf_searchCoordinate;
+    XCTAssertTrue(CLLocationCoordinate2DIsValid(coordinate));
+    XCTAssertEqual(coordinate.latitude, 90);
+    XCTAssertEqual(coordinate.longitude, -180);
 }
 
 - (void)testPlacesURLWithArticleAndCoordinates {
@@ -100,8 +101,10 @@
     NSUserActivity *activity = [NSUserActivity wmf_activityForWikipediaScheme:components.URL];
     XCTAssertEqual(activity.wmf_type, WMFUserActivityTypePlaces);
     XCTAssertEqualObjects(activity.webpageURL.absoluteString, testURLString);
-    XCTAssertEqualWithAccuracy([activity.userInfo[WMFPlacesLatitude] doubleValue], 52.37, 1e-6);
-    XCTAssertEqualWithAccuracy([activity.userInfo[WMFPlacesLongitude] doubleValue], 4.89, 1e-6);
+    CLLocationCoordinate2D coordinate = activity.wmf_searchCoordinate;
+    XCTAssertTrue(CLLocationCoordinate2DIsValid(coordinate));
+    XCTAssertEqualWithAccuracy(coordinate.latitude, 52.37, 1e-6);
+    XCTAssertEqualWithAccuracy(coordinate.longitude, 4.89, 1e-6);
 }
 
 - (void)testPlacesURLWithIncorrectComponents {
@@ -129,9 +132,14 @@
     for (NSURL *url in urls) {
         NSUserActivity *activity = [NSUserActivity wmf_activityForWikipediaScheme:url];
         XCTAssertEqual(activity.wmf_type, WMFUserActivityTypePlaces, @"%@", url);
-        XCTAssertNil(activity.userInfo[WMFPlacesLatitude], @"%@", url);
-        XCTAssertNil(activity.userInfo[WMFPlacesLongitude], @"%@", url);
+        XCTAssertFalse(CLLocationCoordinate2DIsValid(activity.wmf_searchCoordinate), @"%@", url);
     }
+}
+
+// Activities that are not a Places deep link have no coordinate.
+- (void)testSearchCoordinateIsInvalidForOtherActivities {
+    NSUserActivity *activity = [NSUserActivity wmf_activityForWikipediaScheme:[NSURL URLWithString:@"wikipedia://home"]];
+    XCTAssertFalse(CLLocationCoordinate2DIsValid(activity.wmf_searchCoordinate));
 }
 
 @end

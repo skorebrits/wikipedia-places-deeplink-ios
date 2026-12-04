@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+@import CoreLocation;
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_ENUM(NSUInteger, WMFUserActivityType) {
@@ -16,9 +17,6 @@ typedef NS_ENUM(NSUInteger, WMFUserActivityType) {
 };
 
 extern NSString *const WMFNavigateToActivityNotification;
-
-static NSString * const WMFPlacesLatitude  = @"WMFPlacesLatitude";
-static NSString * const WMFPlacesLongitude  = @"WMFPlacesLongitude";
 
 @interface NSUserActivity (WMFExtensions)
 
@@ -47,6 +45,8 @@ static NSString * const WMFPlacesLongitude  = @"WMFPlacesLongitude";
 - (nullable NSString *)wmf_searchTerm;
 
 - (nullable NSURL *)wmf_linkURL;
+
+- (CLLocationCoordinate2D)wmf_searchCoordinate;
 
 - (NSURL *)wmf_contentURL;
 

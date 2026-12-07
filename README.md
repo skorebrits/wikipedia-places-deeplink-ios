@@ -7,6 +7,18 @@ The `Wikipedia` folder is based on a clone of [wikimedia/wikipedia-ios](https://
 - Commit: [`18391d6f582499b03f02a24f64f360bb408ced41`](https://github.com/wikimedia/wikipedia-ios/commit/18391d6f582499b03f02a24f64f360bb408ced41) (2 December 2026)
 - Tags: `releases/2026.12.02`, `betas/6219`
 
+## Places project configuration
+The `Places` app is created with Xcode 27.2 and targets iOS 27.2 (iPhone and iPad).
+
+Swift concurrency build settings:
+
+| Setting | Value | Effect |
+|---|---|---|
+| `SWIFT_VERSION` | `6.0` | Swift 6 language mode: data-race safety problems are compile errors |
+| `SWIFT_DEFAULT_ACTOR_ISOLATION` | `MainActor` | Code runs on the main actor unless marked otherwise |
+| `SWIFT_APPROACHABLE_CONCURRENCY` | `YES` | Enables the Swift 6.2 "approachable concurrency" features |
+| `SWIFT_TREAT_WARNINGS_AS_ERRORS` | `YES` | Any remaining compiler warning fails the build |
+
 # Plan
 
 ## Wikipedia

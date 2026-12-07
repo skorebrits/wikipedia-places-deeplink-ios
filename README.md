@@ -8,7 +8,7 @@ The `Wikipedia` folder is based on a clone of [wikimedia/wikipedia-ios](https://
 - Tags: `releases/2026.12.02`, `betas/6219`
 
 ## Places project configuration
-The `Places` app is created with Xcode 27.2 and targets iOS 27.2 (iPhone and iPad).
+The `Places` app is created with Xcode 27.2 and targets iOS 27.0 (iPhone and iPad).
 
 Swift concurrency build settings:
 
@@ -36,7 +36,7 @@ Locations are fetched from a URL and displayed in a list. When tapping an item t
 ### Features
 - The app is built using Swift 6 for Swift Concurrency
 - The app uses MVVM as architecture
-- Networking, Reachability, Model, Domain and Presentation are packaged to separate concerns.
+- Networking, Model, Domain and Presentation are packaged to separate concerns.
 
 ### Accessibility 
 From https://www.abnamro.nl/nl/prive/abnamro/toegankelijkheid/informatie-onze-toegankelijkheid.html the app has:

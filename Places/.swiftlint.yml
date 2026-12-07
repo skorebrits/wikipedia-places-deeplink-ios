@@ -1,0 +1,27 @@
+# SwiftLint configuration for the Places app and its packages.
+# The packages extend this file through `parent_config`.
+
+excluded:
+  - "**/.build"
+  - "**/DerivedData"
+
+disabled_rules:
+  # Swift allows trailing commas, and the Package.swift files use them.
+  - trailing_comma
+
+opt_in_rules:
+  - closure_spacing
+  - empty_count
+  - empty_string
+  - explicit_init
+  - first_where
+  - modifier_order
+  - redundant_type_annotation
+  - toggle_bool
+  - unneeded_parentheses_in_closure_argument
+
+line_length:
+  warning: 120
+  error: 160
+  ignores_comments: true
+  ignores_urls: true

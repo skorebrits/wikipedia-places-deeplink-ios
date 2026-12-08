@@ -1,9 +1,15 @@
+import PlacesData
+import PlacesPresentation
 import SwiftUI
 
-@main struct MyApp: App {
+@main
+struct MyApp: App {
+
+    private let repository = DefaultLocationsRepository(url: AppConfiguration.locationsURL)
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            PlacesView(repository: repository)
         }
     }
 }

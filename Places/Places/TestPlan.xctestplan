@@ -16,13 +16,6 @@
     {
       "target" : {
         "containerPath" : "container:Places\/Packages\/PlacesKit",
-        "identifier" : "PlacesDomainTests",
-        "name" : "PlacesDomainTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:Places\/Packages\/PlacesKit",
         "identifier" : "PlacesDataTests",
         "name" : "PlacesDataTests"
       }

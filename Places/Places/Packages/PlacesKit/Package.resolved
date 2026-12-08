@@ -1,5 +1,5 @@
 {
-  "originHash" : "c0252f3df4644cf35bb89c7ae3d14e272cc76dcbcb7346c55d02d2c44f19e3f3",
+  "originHash" : "ae9425a580f2cc6509b4e4dc32316a7a15587f9411cc54ecc53b596b8f7ea9c2",
   "pins" : [
     {
       "identity" : "swiftlintplugins",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "ef7d692fc6706e8f5628e26bcafaefa445c58a97",
         "version" : "0.65.1"
+      }
+    },
+    {
+      "identity" : "viewinspector",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nalexn/ViewInspector",
+      "state" : {
+        "revision" : "2dacb6e514be19379c605a5a11564d0f3fea89d9",
+        "version" : "0.10.5"
       }
     }
   ],

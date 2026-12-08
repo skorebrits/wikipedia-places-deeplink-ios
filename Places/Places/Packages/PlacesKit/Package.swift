@@ -13,6 +13,7 @@ let swiftLintPlugins: [Target.PluginUsage] = [
 
 let package = Package(
     name: "PlacesKit",
+    defaultLocalization: "en",
     platforms: [
         .iOS("27.0"),
         .macOS("27.0"),
@@ -25,6 +26,7 @@ let package = Package(
     dependencies: [
         .package(path: "../Networking"),
         .package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "0.65.1"),
+        .package(url: "https://github.com/nalexn/ViewInspector", from: "0.10.5"),
     ],
     targets: [
         // Entities, repository protocols and domain errors. Depends on nothing.
@@ -47,6 +49,7 @@ let package = Package(
         .target(
             name: "PlacesPresentation",
             dependencies: ["PlacesDomain"],
+            resources: [.process("Resources")],
             swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)],
             plugins: swiftLintPlugins
         ),
@@ -68,7 +71,11 @@ let package = Package(
         ),
         .testTarget(
             name: "PlacesPresentationTests",
-            dependencies: ["PlacesPresentation"],
+            dependencies: [
+                "PlacesPresentation",
+                "PlacesDomain",
+                .product(name: "ViewInspector", package: "ViewInspector"),
+            ],
             swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)],
             plugins: swiftLintPlugins
         ),

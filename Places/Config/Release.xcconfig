@@ -1,0 +1,4 @@
+// Build settings for the Release configuration.
+// Note: `//` starts a comment in .xcconfig files, so URLs use `/$()/`.
+
+LOCATIONS_URL = https:/$()/raw.githubusercontent.com/abnamrocoesd/assignment-ios/main/locations.json

@@ -18,14 +18,22 @@ struct TestPlacesView {
 
     @Test("Shows loading before the locations are loaded")
     func showsLoading() throws {
-        let sut = PlacesView(repository: PreviewLocationsRepository(locations: .preview), strings: strings)
+        let sut = PlacesView(
+            repository: PreviewLocationsRepository(locations: .preview),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
 
         #expect(throws: Never.self) { try sut.inspect().find(LoadingView.self) }
     }
 
     @Test("Shows a row per location after loading")
     func showsRows() async throws {
-        let sut = PlacesView(repository: PreviewLocationsRepository(locations: .preview), strings: strings)
+        let sut = PlacesView(
+            repository: PreviewLocationsRepository(locations: .preview),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
 
         try await sut.inspect().navigationStack().callTask()
 
@@ -34,7 +42,11 @@ struct TestPlacesView {
 
     @Test("Shows the error after a failed load")
     func showsError() async throws {
-        let sut = PlacesView(repository: PreviewLocationsRepository(error: PlacesError.offline), strings: strings)
+        let sut = PlacesView(
+            repository: PreviewLocationsRepository(error: PlacesError.offline),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
 
         try await sut.inspect().navigationStack().callTask()
 

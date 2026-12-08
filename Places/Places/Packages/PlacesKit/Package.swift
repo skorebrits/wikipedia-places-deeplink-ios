@@ -16,7 +16,6 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [
         .iOS("27.0"),
-        .macOS("27.0"),
     ],
     products: [
         .library(name: "PlacesDomain", targets: ["PlacesDomain"]),

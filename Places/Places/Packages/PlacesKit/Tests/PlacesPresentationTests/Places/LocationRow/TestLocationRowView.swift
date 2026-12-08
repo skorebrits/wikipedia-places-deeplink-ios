@@ -18,7 +18,8 @@ struct TestLocationRowView {
             id: UUID(),
             name: "Amsterdam",
             coordinate: "Lat 52.3547 · Lon 4.8339",
-            accessibilityLabel: "Amsterdam, latitude 52.3547, longitude 4.8339"
+            accessibilityLabel: "Amsterdam, latitude 52.3547, longitude 4.8339",
+            accessibilityHint: "Opens the place in Wikipedia"
         )
     )
 
@@ -33,5 +34,12 @@ struct TestLocationRowView {
         let label = try sut.inspect().vStack().accessibilityLabel().string()
 
         #expect(label == "Amsterdam, latitude 52.3547, longitude 4.8339")
+    }
+
+    @Test("Has a VoiceOver hint")
+    func accessibilityHint() throws {
+        let hint = try sut.inspect().vStack().accessibilityHint().string()
+
+        #expect(hint == "Opens the place in Wikipedia")
     }
 }

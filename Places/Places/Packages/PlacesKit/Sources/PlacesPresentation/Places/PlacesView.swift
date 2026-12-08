@@ -12,14 +12,23 @@ public struct PlacesView: View {
 
     @State private var viewModel: PlacesViewModel
 
-    public init(repository: any LocationsRepository, strings: PlacesStrings = PlacesStrings()) {
-        _viewModel = State(initialValue: PlacesViewModel(repository: repository, strings: strings))
+    public init(
+        repository: any LocationsRepository,
+        launcher: any LocationLauncher,
+        strings: PlacesStrings = PlacesStrings()
+    ) {
+        _viewModel = State(
+            initialValue: PlacesViewModel(repository: repository, launcher: launcher, strings: strings)
+        )
     }
 
     public var body: some View {
         NavigationStack {
             content
                 .navigationTitle(viewModel.strings.placesTitle)
+                .alert(viewModel.strings.alertTitleWikipedia, isPresented: $viewModel.isShowingWikipediaAlert) {
+                    Button(viewModel.strings.alertButtonOk) { }
+                }
         }
         .task {
             await viewModel.load()
@@ -47,23 +56,29 @@ public struct PlacesView: View {
             }
         case .listLocations:
             List(viewModel.rows) { row in
-                LocationRowView(viewData: row)
+                Button {
+                    Task { await viewModel.launch(id: row.id) }
+                } label: {
+                    LocationRowView(viewData: row)
+                }
+                .tint(.primary)
             }
         }
     }
 }
 
 #Preview("Locations") {
-    PlacesView(repository: PreviewLocationsRepository(locations: .preview))
+    PlacesView(repository: PreviewLocationsRepository(locations: .preview), launcher: PreviewLocationLauncher())
 }
 
 #Preview("Offline") {
-    PlacesView(repository: PreviewLocationsRepository(error: PlacesError.offline))
+    PlacesView(repository: PreviewLocationsRepository(error: PlacesError.offline), launcher: PreviewLocationLauncher())
 }
 
 #Preview("Dutch") {
     PlacesView(
         repository: PreviewLocationsRepository(locations: .preview),
+        launcher: PreviewLocationLauncher(),
         strings: PlacesStrings(locale: Locale(identifier: "nl_NL"))
     )
 }

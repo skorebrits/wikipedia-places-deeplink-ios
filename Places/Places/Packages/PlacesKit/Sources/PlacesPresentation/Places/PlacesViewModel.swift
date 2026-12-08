@@ -16,11 +16,19 @@ final class PlacesViewModel {
     let loadingViewData: LoadingView.ViewData
     private(set) var state: PlacesState = .loading
     private(set) var rows: [LocationRowView.ViewData] = []
+    var isShowingWikipediaAlert = false
 
     private let repository: any LocationsRepository
+    private let launcher: any LocationLauncher
+    private var locations: [Location] = []
 
-    init(repository: any LocationsRepository, strings: PlacesStrings = PlacesStrings()) {
+    init(
+        repository: any LocationsRepository,
+        launcher: any LocationLauncher,
+        strings: PlacesStrings = PlacesStrings()
+    ) {
         self.repository = repository
+        self.launcher = launcher
         self.strings = strings
         self.loadingViewData = LoadingView.ViewData(message: strings.placesLoading)
     }
@@ -29,7 +37,7 @@ final class PlacesViewModel {
         state = .loading
         do {
             try await repository.load()
-            let locations = await repository.locations
+            locations = await repository.locations
             rows = locations.map { row(for: $0) }
             state = .listLocations
         } catch is CancellationError {
@@ -39,6 +47,15 @@ final class PlacesViewModel {
         } catch {
             state = .error(errorViewData(for: .unknown))
         }
+    }
+
+    func launch(id: LocationRowView.ViewData.ID) async {
+        guard let location = locations.first(where: { $0.id == id }) else { return }
+        guard launcher.canLaunch(location: location) else {
+            isShowingWikipediaAlert = true
+            return
+        }
+        await launcher.launch(location: location)
     }
 
     private func row(for location: Location) -> LocationRowView.ViewData {
@@ -56,7 +73,8 @@ final class PlacesViewModel {
                 location.name,
                 latitude,
                 longitude
-            )
+            ),
+            accessibilityHint: strings.placesRowHint
         )
     }
 

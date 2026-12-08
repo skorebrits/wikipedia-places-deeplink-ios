@@ -9,7 +9,7 @@ struct MyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            PlacesView(repository: repository)
+            PlacesView(repository: repository, launcher: WikipediaLocationLauncher())
         }
     }
 }

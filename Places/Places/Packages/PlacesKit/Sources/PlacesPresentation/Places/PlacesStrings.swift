@@ -13,6 +13,7 @@ public struct PlacesStrings {
     let placesLoading: String
     let placesCoordinate: String
     let placesCoordinateAccessibility: String
+    let placesRowHint: String
     let errorTitleOffline: String
     let errorMessageOffline: String
     let errorTitleServer: String
@@ -22,6 +23,8 @@ public struct PlacesStrings {
     let errorTitleCancelled: String
     let errorMessageCancelled: String
     let errorRetry: String
+    let alertTitleWikipedia: String
+    let alertButtonOk: String
 
     public init(locale: Locale = .current) {
         self.locale = locale
@@ -33,6 +36,7 @@ public struct PlacesStrings {
             in: .module,
             locale: locale
         )
+        placesRowHint = String(localized: "places.row.hint", in: .module, locale: locale)
         errorTitleOffline = String(localized: "error.title.offline", in: .module, locale: locale)
         errorMessageOffline = String(localized: "error.message.offline", in: .module, locale: locale)
         errorTitleServer = String(localized: "error.title.server", in: .module, locale: locale)
@@ -42,5 +46,7 @@ public struct PlacesStrings {
         errorTitleCancelled = String(localized: "error.title.cancelled", in: .module, locale: locale)
         errorMessageCancelled = String(localized: "error.message.cancelled", in: .module, locale: locale)
         errorRetry = String(localized: "error.retry", in: .module, locale: locale)
+        alertTitleWikipedia = String(localized: "alert.title.wikipedia", in: .module, locale: locale)
+        alertButtonOk = String(localized: "alert.button.ok", in: .module, locale: locale)
     }
 }

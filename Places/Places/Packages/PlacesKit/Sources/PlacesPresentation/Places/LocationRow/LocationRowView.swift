@@ -14,6 +14,7 @@ struct LocationRowView: View {
         let name: String
         let coordinate: String
         let accessibilityLabel: String
+        let accessibilityHint: String
     }
 
     let viewData: ViewData
@@ -27,6 +28,7 @@ struct LocationRowView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(viewData.accessibilityLabel)
+        .accessibilityHint(viewData.accessibilityHint)
     }
 }
 
@@ -37,7 +39,8 @@ struct LocationRowView: View {
                 id: UUID(),
                 name: "Amsterdam",
                 coordinate: "Lat 52.3547 · Lon 4.8339",
-                accessibilityLabel: "Amsterdam, latitude 52.3547, longitude 4.8339"
+                accessibilityLabel: "Amsterdam, latitude 52.3547, longitude 4.8339",
+                accessibilityHint: "Opens the place in Wikipedia"
             )
         )
         LocationRowView(
@@ -45,7 +48,8 @@ struct LocationRowView: View {
                 id: UUID(),
                 name: "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch",
                 coordinate: "Lat 53.2240 · Lon -4.1983",
-                accessibilityLabel: "Llanfairpwllgwyngyll, latitude 53.2240, longitude -4.1983"
+                accessibilityLabel: "Llanfairpwllgwyngyll, latitude 53.2240, longitude -4.1983",
+                accessibilityHint: "Opens the place in Wikipedia"
             )
         )
     }

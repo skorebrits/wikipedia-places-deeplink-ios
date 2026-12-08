@@ -24,7 +24,11 @@ struct TestPlacesViewModel {
 
     @Test("Starts loading")
     func startsLoading() {
-        let sut = PlacesViewModel(repository: PreviewLocationsRepository(locations: []), strings: strings)
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: []),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
 
         #expect(sut.state == .loading)
         #expect(sut.loadingViewData.message == strings.placesLoading)
@@ -32,7 +36,11 @@ struct TestPlacesViewModel {
 
     @Test("Lists locations after loading")
     func listsLocations() async {
-        let sut = PlacesViewModel(repository: PreviewLocationsRepository(locations: [amsterdam]), strings: strings)
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: [amsterdam]),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
 
         await sut.load()
 
@@ -42,7 +50,11 @@ struct TestPlacesViewModel {
 
     @Test("Maps a location to a row")
     func mapsRow() async throws {
-        let sut = PlacesViewModel(repository: PreviewLocationsRepository(locations: [amsterdam]), strings: strings)
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: [amsterdam]),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
 
         await sut.load()
 
@@ -50,12 +62,14 @@ struct TestPlacesViewModel {
         #expect(row.name == "Amsterdam")
         #expect(row.coordinate == "Lat 52.3547 · Lon 4.8339")
         #expect(row.accessibilityLabel == "Amsterdam, latitude 52.3547, longitude 4.8339")
+        #expect(row.accessibilityHint == strings.placesRowHint)
     }
 
     @Test("Formats coordinates for the locale")
     func formatsForLocale() async throws {
         let sut = PlacesViewModel(
             repository: PreviewLocationsRepository(locations: [amsterdam]),
+            launcher: PreviewLocationLauncher(),
             strings: PlacesStrings(locale: Locale(identifier: "nl_NL"))
         )
 
@@ -65,10 +79,58 @@ struct TestPlacesViewModel {
         #expect(row.coordinate == "Breedte 52,3547 · Lengte 4,8339")
     }
 
+    @Test("Launches the location of a row")
+    func launchesLocation() async {
+        let launcher = PreviewLocationLauncher()
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: [amsterdam]),
+            launcher: launcher,
+            strings: strings
+        )
+        await sut.load()
+
+        await sut.launch(id: amsterdam.id)
+
+        #expect(launcher.launchedLocations == [amsterdam])
+        #expect(!sut.isShowingWikipediaAlert)
+    }
+
+    @Test("Shows an alert when Wikipedia isn't installed")
+    func showsWikipediaAlert() async {
+        let launcher = PreviewLocationLauncher(canLaunch: false)
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: [amsterdam]),
+            launcher: launcher,
+            strings: strings
+        )
+        await sut.load()
+
+        await sut.launch(id: amsterdam.id)
+
+        #expect(sut.isShowingWikipediaAlert)
+        #expect(launcher.launchedLocations.isEmpty)
+    }
+
+    @Test("Launches nothing for an unknown row")
+    func launchesNothingForUnknownRow() async {
+        let launcher = PreviewLocationLauncher()
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: [amsterdam]),
+            launcher: launcher,
+            strings: strings
+        )
+        await sut.load()
+
+        await sut.launch(id: UUID())
+
+        #expect(launcher.launchedLocations.isEmpty)
+    }
+
     @Test("Shows offline")
     func showsOffline() async {
         let sut = PlacesViewModel(
             repository: PreviewLocationsRepository(error: PlacesError.offline),
+            launcher: PreviewLocationLauncher(),
             strings: strings
         )
 
@@ -86,6 +148,7 @@ struct TestPlacesViewModel {
     func showsServer() async {
         let sut = PlacesViewModel(
             repository: PreviewLocationsRepository(error: PlacesError.server),
+            launcher: PreviewLocationLauncher(),
             strings: strings
         )
 
@@ -101,7 +164,11 @@ struct TestPlacesViewModel {
 
     @Test("Shows unknown", arguments: [PlacesError.unknown as any Error, NSError(domain: "test", code: 0)])
     func showsUnknown(error: any Error) async {
-        let sut = PlacesViewModel(repository: PreviewLocationsRepository(error: error), strings: strings)
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(error: error),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
 
         await sut.load()
 
@@ -117,6 +184,7 @@ struct TestPlacesViewModel {
     func showsCancelled() async {
         let sut = PlacesViewModel(
             repository: PreviewLocationsRepository(error: CancellationError()),
+            launcher: PreviewLocationLauncher(),
             strings: strings
         )
 

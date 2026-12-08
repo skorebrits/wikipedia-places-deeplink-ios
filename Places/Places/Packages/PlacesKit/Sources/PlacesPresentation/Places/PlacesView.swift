@@ -29,6 +29,19 @@ public struct PlacesView: View {
                 .alert(viewModel.strings.alertTitleWikipedia, isPresented: $viewModel.isShowingWikipediaAlert) {
                     Button(viewModel.strings.alertButtonOk) { }
                 }
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(viewModel.strings.placesButtonAdd, systemImage: "plus") {
+                            viewModel.isShowingCreateLocation = true
+                        }
+                        .disabled(!viewModel.isAddLocationButtonEnabled)
+                    }
+                }
+                .sheet(isPresented: $viewModel.isShowingCreateLocation) {
+                    CreateLocationView(strings: CreateLocationStrings(locale: viewModel.strings.locale)) { location in
+                        await viewModel.add(location: location)
+                    }
+                }
         }
         .task {
             await viewModel.load()

@@ -79,6 +79,56 @@ struct TestPlacesViewModel {
         #expect(row.coordinate == "Breedte 52,3547 · Lengte 4,8339")
     }
 
+    @Test("Disables adding a location while loading")
+    func addDisabledWhileLoading() {
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: []),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
+
+        #expect(!sut.isAddLocationButtonEnabled)
+    }
+
+    @Test("Disables adding a location after an error")
+    func addDisabledOnError() async {
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(error: PlacesError.offline),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
+
+        await sut.load()
+
+        #expect(!sut.isAddLocationButtonEnabled)
+    }
+
+    @Test("Enables adding a location when the list is shown")
+    func addEnabledWithList() async {
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: [amsterdam]),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
+
+        await sut.load()
+
+        #expect(sut.isAddLocationButtonEnabled)
+    }
+
+    @Test("Saves and shows an added location")
+    func addsLocation() async {
+        let repository = PreviewLocationsRepository(error: PlacesError.offline)
+        let sut = PlacesViewModel(repository: repository, launcher: PreviewLocationLauncher(), strings: strings)
+        await sut.load()
+
+        await sut.add(location: amsterdam)
+
+        #expect(await repository.locations == [amsterdam])
+        #expect(sut.state == .listLocations)
+        #expect(sut.rows.map(\.id) == [amsterdam.id])
+    }
+
     @Test("Launches the location of a row")
     func launchesLocation() async {
         let launcher = PreviewLocationLauncher()

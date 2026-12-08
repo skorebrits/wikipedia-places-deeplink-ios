@@ -17,6 +17,11 @@ final class PlacesViewModel {
     private(set) var state: PlacesState = .loading
     private(set) var rows: [LocationRowView.ViewData] = []
     var isShowingWikipediaAlert = false
+    var isShowingCreateLocation = false
+
+    var isAddLocationButtonEnabled: Bool {
+        state == .listLocations
+    }
 
     private let repository: any LocationsRepository
     private let launcher: any LocationLauncher
@@ -47,6 +52,13 @@ final class PlacesViewModel {
         } catch {
             state = .error(errorViewData(for: .unknown))
         }
+    }
+
+    func add(location: Location) async {
+        await repository.save(location: location)
+        locations = await repository.locations
+        rows = locations.map { row(for: $0) }
+        state = .listLocations
     }
 
     func launch(id: LocationRowView.ViewData.ID) async {

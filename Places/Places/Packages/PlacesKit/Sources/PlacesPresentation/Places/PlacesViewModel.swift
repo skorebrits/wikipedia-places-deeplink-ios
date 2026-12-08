@@ -15,7 +15,8 @@ final class PlacesViewModel {
     let strings: PlacesStrings
     let loadingViewData: LoadingView.ViewData
     private(set) var state: PlacesState = .loading
-    private(set) var rows: [LocationRowView.ViewData] = []
+    private(set) var myPlaceRows: [LocationRowView.ViewData] = []
+    private(set) var suggestedRows: [LocationRowView.ViewData] = []
     var isShowingWikipediaAlert = false
     var isShowingCreateLocation = false
 
@@ -42,8 +43,7 @@ final class PlacesViewModel {
         state = .loading
         do {
             try await repository.load()
-            locations = await repository.locations
-            rows = locations.map { row(for: $0) }
+            await updateRows()
             state = .listLocations
         } catch is CancellationError {
             state = .error(errorViewData(title: strings.errorTitleCancelled, message: strings.errorMessageCancelled))
@@ -56,9 +56,16 @@ final class PlacesViewModel {
 
     func add(location: Location) async {
         await repository.save(location: location)
-        locations = await repository.locations
-        rows = locations.map { row(for: $0) }
+        await updateRows()
         state = .listLocations
+    }
+
+    func deleteMyPlaces(at offsets: IndexSet) async {
+        let ids = offsets.map { myPlaceRows[$0].id }
+        for id in ids {
+            await repository.delete(id: id)
+        }
+        await updateRows()
     }
 
     func launch(id: LocationRowView.ViewData.ID) async {
@@ -68,6 +75,12 @@ final class PlacesViewModel {
             return
         }
         await launcher.launch(location: location)
+    }
+
+    private func updateRows() async {
+        locations = await repository.locations
+        myPlaceRows = locations.filter(\.userCreated).map { row(for: $0) }
+        suggestedRows = locations.filter { !$0.userCreated }.map { row(for: $0) }
     }
 
     private func row(for location: Location) -> LocationRowView.ViewData {

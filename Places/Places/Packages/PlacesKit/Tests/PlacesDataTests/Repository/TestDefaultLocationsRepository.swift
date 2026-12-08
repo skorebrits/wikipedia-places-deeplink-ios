@@ -94,4 +94,17 @@ struct TestDefaultLocationsRepository {
 
         #expect(await sut.locations == [location])
     }
+
+    @Test("Deletes a location")
+    func deletesLocation() async {
+        let sut = DefaultLocationsRepository(url: StubDataFetching.testURL)
+        let home = Location(name: "Home", longitude: 4.89, latitude: 52.37, createDate: Date(), userCreated: true)
+        let work = Location(name: "Work", longitude: 4.9, latitude: 52.3, createDate: Date(), userCreated: true)
+        await sut.save(location: home)
+        await sut.save(location: work)
+
+        await sut.delete(id: home.id)
+
+        #expect(await sut.locations == [work])
+    }
 }

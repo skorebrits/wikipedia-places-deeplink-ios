@@ -10,4 +10,5 @@ public protocol LocationsRepository: Sendable {
 
     func load() async throws
     func save(location: Location) async
+    func delete(id: Location.ID) async
 }

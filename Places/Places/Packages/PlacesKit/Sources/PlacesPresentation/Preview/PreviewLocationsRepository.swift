@@ -28,6 +28,10 @@ actor PreviewLocationsRepository: LocationsRepository {
     func save(location: Location) {
         locations.append(location)
     }
+
+    func delete(id: Location.ID) {
+        locations.removeAll { $0.id == id }
+    }
 }
 
 extension [Location] {

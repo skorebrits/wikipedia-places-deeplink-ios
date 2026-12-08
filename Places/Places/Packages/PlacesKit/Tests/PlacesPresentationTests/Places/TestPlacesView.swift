@@ -40,6 +40,35 @@ struct TestPlacesView {
         #expect(try sut.inspect().findAll(LocationRowView.self).count == 3)
     }
 
+    @Test("Shows only the suggested section without my places")
+    func showsSuggestedSection() async throws {
+        let sut = PlacesView(
+            repository: PreviewLocationsRepository(locations: .preview),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
+
+        try await sut.inspect().navigationStack().callTask()
+
+        #expect(throws: Never.self) { try sut.inspect().find(text: strings.placesSectionSuggested) }
+        #expect(throws: (any Error).self) { try sut.inspect().find(text: strings.placesSectionMine) }
+    }
+
+    @Test("Shows my places in their own section")
+    func showsMyPlacesSection() async throws {
+        let home = Location(name: "Home", longitude: 4.89, latitude: 52.37, createDate: Date(), userCreated: true)
+        let sut = PlacesView(
+            repository: PreviewLocationsRepository(locations: .preview + [home]),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
+
+        try await sut.inspect().navigationStack().callTask()
+
+        #expect(throws: Never.self) { try sut.inspect().find(text: strings.placesSectionMine) }
+        #expect(try sut.inspect().findAll(LocationRowView.self).count == 4)
+    }
+
     @Test("Shows the error after a failed load")
     func showsError() async throws {
         let sut = PlacesView(

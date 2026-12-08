@@ -21,6 +21,13 @@ struct TestPlacesViewModel {
         createDate: Date(),
         userCreated: false
     )
+    private let home = Location(
+        name: "Home",
+        longitude: 4.89,
+        latitude: 52.37,
+        createDate: Date(),
+        userCreated: true
+    )
 
     @Test("Starts loading")
     func startsLoading() {
@@ -45,7 +52,7 @@ struct TestPlacesViewModel {
         await sut.load()
 
         #expect(sut.state == .listLocations)
-        #expect(sut.rows.map(\.id) == [amsterdam.id])
+        #expect(sut.suggestedRows.map(\.id) == [amsterdam.id])
     }
 
     @Test("Maps a location to a row")
@@ -58,7 +65,7 @@ struct TestPlacesViewModel {
 
         await sut.load()
 
-        let row = try #require(sut.rows.first)
+        let row = try #require(sut.suggestedRows.first)
         #expect(row.name == "Amsterdam")
         #expect(row.coordinate == "Lat 52.3547 · Lon 4.8339")
         #expect(row.accessibilityLabel == "Amsterdam, latitude 52.3547, longitude 4.8339")
@@ -75,7 +82,7 @@ struct TestPlacesViewModel {
 
         await sut.load()
 
-        let row = try #require(sut.rows.first)
+        let row = try #require(sut.suggestedRows.first)
         #expect(row.coordinate == "Breedte 52,3547 · Lengte 4,8339")
     }
 
@@ -122,11 +129,40 @@ struct TestPlacesViewModel {
         let sut = PlacesViewModel(repository: repository, launcher: PreviewLocationLauncher(), strings: strings)
         await sut.load()
 
-        await sut.add(location: amsterdam)
+        await sut.add(location: home)
+
+        #expect(await repository.locations == [home])
+        #expect(sut.state == .listLocations)
+        #expect(sut.myPlaceRows.map(\.id) == [home.id])
+    }
+
+    @Test("Splits my places from the suggested places")
+    func splitsSections() async {
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: [amsterdam]),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
+        await sut.load()
+
+        await sut.add(location: home)
+
+        #expect(sut.myPlaceRows.map(\.id) == [home.id])
+        #expect(sut.suggestedRows.map(\.id) == [amsterdam.id])
+    }
+
+    @Test("Deletes one of my places")
+    func deletesMyPlace() async {
+        let repository = PreviewLocationsRepository(locations: [amsterdam])
+        let sut = PlacesViewModel(repository: repository, launcher: PreviewLocationLauncher(), strings: strings)
+        await sut.load()
+        await sut.add(location: home)
+
+        await sut.deleteMyPlaces(at: IndexSet(integer: 0))
 
         #expect(await repository.locations == [amsterdam])
-        #expect(sut.state == .listLocations)
-        #expect(sut.rows.map(\.id) == [amsterdam.id])
+        #expect(sut.myPlaceRows.isEmpty)
+        #expect(sut.suggestedRows.map(\.id) == [amsterdam.id])
     }
 
     @Test("Launches the location of a row")

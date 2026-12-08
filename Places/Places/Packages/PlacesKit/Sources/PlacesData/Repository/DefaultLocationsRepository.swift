@@ -41,4 +41,8 @@ public actor DefaultLocationsRepository: LocationsRepository {
     public func save(location: Location) {
         locations.append(location)
     }
+
+    public func delete(id: Location.ID) {
+        locations.removeAll { $0.id == id }
+    }
 }

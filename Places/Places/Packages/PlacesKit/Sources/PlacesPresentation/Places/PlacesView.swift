@@ -30,7 +30,8 @@ public struct PlacesView: View {
                     Button(viewModel.strings.alertButtonOk) { }
                 }
                 .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarSpacer(.flexible, placement: .bottomBar)
+                    ToolbarItem(placement: .bottomBar) {
                         Button(viewModel.strings.placesButtonAdd, systemImage: "plus") {
                             viewModel.isShowingCreateLocation = true
                         }
@@ -68,20 +69,49 @@ public struct PlacesView: View {
                 Task { await viewModel.load() }
             }
         case .listLocations:
-            List(viewModel.rows) { row in
-                Button {
-                    Task { await viewModel.launch(id: row.id) }
-                } label: {
-                    LocationRowView(viewData: row)
+            List {
+                if !viewModel.myPlaceRows.isEmpty {
+                    Section(viewModel.strings.placesSectionMine) {
+                        ForEach(viewModel.myPlaceRows) { row in
+                            locationButton(for: row)
+                        }
+                        .onDelete { offsets in
+                            Task { await viewModel.deleteMyPlaces(at: offsets) }
+                        }
+                    }
                 }
-                .tint(.primary)
+                Section(viewModel.strings.placesSectionSuggested) {
+                    ForEach(viewModel.suggestedRows) { row in
+                        locationButton(for: row)
+                    }
+                }
             }
         }
+    }
+
+    private func locationButton(for row: LocationRowView.ViewData) -> some View {
+        Button {
+            Task { await viewModel.launch(id: row.id) }
+        } label: {
+            LocationRowView(viewData: row)
+        }
+        .tint(.primary)
     }
 }
 
 #Preview("Locations") {
     PlacesView(repository: PreviewLocationsRepository(locations: .preview), launcher: PreviewLocationLauncher())
+}
+
+#Preview("My places") {
+    PlacesView(
+        repository: PreviewLocationsRepository(
+            locations: .preview + [
+                Location(name: "Home", longitude: 4.89, latitude: 52.37, createDate: Date(), userCreated: true)
+            ]
+        ),
+        launcher: PreviewLocationLauncher()
+    )
 }
 
 #Preview("Offline") {

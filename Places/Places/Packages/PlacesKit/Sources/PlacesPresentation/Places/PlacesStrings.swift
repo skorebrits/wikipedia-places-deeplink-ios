@@ -15,6 +15,8 @@ public struct PlacesStrings {
     let placesCoordinateAccessibility: String
     let placesRowHint: String
     let placesButtonAdd: String
+    let placesSectionMine: String
+    let placesSectionSuggested: String
     let errorTitleOffline: String
     let errorMessageOffline: String
     let errorTitleServer: String
@@ -39,6 +41,8 @@ public struct PlacesStrings {
         )
         placesRowHint = String(localized: "places.row.hint", in: .module, locale: locale)
         placesButtonAdd = String(localized: "places.button.add", in: .module, locale: locale)
+        placesSectionMine = String(localized: "places.section.mine", in: .module, locale: locale)
+        placesSectionSuggested = String(localized: "places.section.suggested", in: .module, locale: locale)
         errorTitleOffline = String(localized: "error.title.offline", in: .module, locale: locale)
         errorMessageOffline = String(localized: "error.message.offline", in: .module, locale: locale)
         errorTitleServer = String(localized: "error.title.server", in: .module, locale: locale)

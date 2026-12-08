@@ -19,6 +19,78 @@ Swift concurrency build settings:
 | `SWIFT_APPROACHABLE_CONCURRENCY` | `YES` | Enables the Swift 6.2 "approachable concurrency" features |
 | `SWIFT_TREAT_WARNINGS_AS_ERRORS` | `YES` | Any remaining compiler warning fails the build |
 
+## Places structure
+The app target is kept thin. All code lives in local Swift packages, so each layer can only use what its package depends on.
+
+```
+Places/
+├── Config/                        xcconfig files and Info.plist (locations URL, Wikipedia URL scheme)
+└── Places/
+    ├── MyApp.swift                Creates the repository and launcher and shows PlacesView
+    └── Packages/
+        ├── Networking/            Generic HTTP: fetching data, validating responses, networking errors
+        └── PlacesKit/
+            ├── PlacesDomain       Models, repository and launcher protocols, errors. No dependencies
+            ├── PlacesData         Repository, JSON decoding, mapping, opening the Wikipedia app
+            └── PlacesPresentation SwiftUI views, ViewModels, localized strings
+```
+
+| Package | Depends on | Responsibility |
+|---|---|---|
+| `Networking` | — | Reusable networking that knows nothing about places |
+| `PlacesDomain` | — | The language of the app: `Location`, `LocationsRepository`, `LocationLauncher`, `PlacesError` |
+| `PlacesData` | `PlacesDomain`, `Networking` | Implements the domain protocols: fetches and maps the locations, opens `wikipedia://places?lat=…&lon=…` |
+| `PlacesPresentation` | `PlacesDomain` | The screens. Only knows the domain protocols, not how data is fetched |
+
+The app target is the only place where `PlacesData` and `PlacesPresentation` meet: it injects the implementations into `PlacesView`.
+
+### App icon
+The app icon (`AppIcon.icon`) was created using Claude. It has light, dark and tinted variants.
+
+### Concurrency
+- `PlacesPresentation` and the app run on the main actor by default.
+- `PlacesDomain`, `PlacesData` and `Networking` are nonisolated, so networking, decoding and mapping don't run on the main thread.
+- `DefaultLocationsRepository` is an `actor`, so its locations are safe to read and change from any thread.
+
+### MVVM
+Every screen follows the same pattern:
+
+- **View:** a SwiftUI view that owns its `@Observable` ViewModel with `@State`. It only shows what it gets and forwards user actions.
+- **ViewModel:** holds the state and logic: loading, errors, validation, deleting. It turns domain models into `ViewData`.
+- **ViewData:** a plain struct per subview with the exact texts to show, such as `LocationRowView.ViewData` or `InputFieldView.ViewData`.
+- **Strings:** one struct per screen (`PlacesStrings`, `CreateLocationStrings`) with all translations from the String Catalog. The ViewModel chooses which text to use.
+
+`PlacesViewModel` is the only ViewModel that talks to the repository. `CreateLocationView` returns the new location through an `onSave` closure, so it doesn't know where locations are stored.
+
+### Accessibility
+VoiceOver is part of the design, not an afterthought:
+
+- Rows, input fields and buttons have labels and hints. A row is read as one element: name and coordinates.
+- Screen changes, a loading state that takes longer than a second, and input errors are announced.
+- Input fields show the valid range and an error with an example, both on screen and for VoiceOver.
+- Deleting your own places is available as a VoiceOver action on the row.
+- All texts are available in English and Dutch.
+
+VoiceOver is also used for testing. Because labels, hints and error texts are part of the `ViewData`, unit tests check what VoiceOver reads, not just what is shown on screen. The app is also checked manually with VoiceOver and Dynamic Type in the Simulator.
+
+### Tests
+Tests use Swift Testing, and [ViewInspector](https://github.com/nalexn/ViewInspector) for the SwiftUI views. Test folders mirror the source folders of each package.
+
+| Package | Tests | Line coverage |
+|---|---|---|
+| `Networking` | 17 | 100% |
+| `PlacesDomain` | covered by the Data and Presentation tests | 100% |
+| `PlacesData` | 25 | 100% |
+| `PlacesPresentation` | 59 | 90% |
+
+The remaining lines in `PlacesPresentation` are SwiftUI closures that ViewInspector can't trigger, such as VoiceOver announcements, the sheet and the swipe-to-delete action. These are tested manually in the Simulator.
+
+Run all tests from the `Places` folder:
+
+```
+xcodebuild -project Places.xcodeproj -scheme Places -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=27.0' -skipPackagePluginValidation test
+```
+
 # Plan
 
 ## Wikipedia

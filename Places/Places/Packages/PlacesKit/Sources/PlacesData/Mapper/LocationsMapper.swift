@@ -13,7 +13,7 @@ enum LocationsMapper {
     static func map(response: LocationsResponse, createDate: Date = Date()) -> [Location] {
         response.locations.map {
             Location(
-                name: $0.name ?? "-",
+                name: $0.name,
                 longitude: $0.long,
                 latitude: $0.lat,
                 createDate: createDate,

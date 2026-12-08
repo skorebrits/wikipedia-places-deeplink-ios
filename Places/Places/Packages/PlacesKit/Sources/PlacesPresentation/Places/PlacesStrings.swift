@@ -14,6 +14,7 @@ public struct PlacesStrings {
     let placesCoordinate: String
     let placesCoordinateAccessibility: String
     let placesRowHint: String
+    let placesNameUnnamed: String
     let placesButtonAdd: String
     let placesSectionMine: String
     let placesSectionSuggested: String
@@ -40,6 +41,7 @@ public struct PlacesStrings {
             locale: locale
         )
         placesRowHint = String(localized: "places.row.hint", in: .module, locale: locale)
+        placesNameUnnamed = String(localized: "places.name.unnamed", in: .module, locale: locale)
         placesButtonAdd = String(localized: "places.button.add", in: .module, locale: locale)
         placesSectionMine = String(localized: "places.section.mine", in: .module, locale: locale)
         placesSectionSuggested = String(localized: "places.section.suggested", in: .module, locale: locale)

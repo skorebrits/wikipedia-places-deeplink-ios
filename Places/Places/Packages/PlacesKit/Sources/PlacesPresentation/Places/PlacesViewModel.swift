@@ -88,14 +88,15 @@ final class PlacesViewModel {
             .precision(.fractionLength(4))
         let latitude: String = style.format(location.latitude)
         let longitude: String = style.format(location.longitude)
+        let name = location.name ?? strings.placesNameUnnamed
 
         return LocationRowView.ViewData(
             id: location.id,
-            name: location.name,
+            name: name,
             coordinate: String(format: strings.placesCoordinate, latitude, longitude),
             accessibilityLabel: String(
                 format: strings.placesCoordinateAccessibility,
-                location.name,
+                name,
                 latitude,
                 longitude
             ),

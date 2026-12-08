@@ -1,6 +1,8 @@
 # wikipedia-places-deeplink-ios
 Adds deep linking to a location in the Wikipedia iOS app. Includes an iOS app that demonstrates the feature.
 
+https://github.com/user-attachments/assets/d5b829c0-bf2a-4401-8a5c-6f30a7cb5dec
+
 ## Wikipedia source version
 The `Wikipedia` folder is based on a clone of [wikimedia/wikipedia-ios](https://github.com/wikimedia/wikipedia-ios):
 
@@ -79,9 +81,11 @@ Tests use Swift Testing, and [ViewInspector](https://github.com/nalexn/ViewInspe
 | Package | Tests | Line coverage |
 |---|---|---|
 | `Networking` | 17 | 100% |
-| `PlacesDomain` | covered by the Data and Presentation tests | 100% |
+| `PlacesDomain` | covered by the Data and Presentation tests (no separate test target) | 100% |
 | `PlacesData` | 25 | 100% |
 | `PlacesPresentation` | 59 | 90% |
+
+`PreviewLocationsRepository` and `PreviewLocationLauncher` live in `PlacesPresentation` on purpose: the same internal helpers power the SwiftUI previews and the Presentation tests (through `@testable import`), so they are not duplicated. Being internal, they are not visible to the app.
 
 The remaining lines in `PlacesPresentation` are SwiftUI closures that ViewInspector can't trigger, such as VoiceOver announcements, the sheet and the swipe-to-delete action. These are tested manually in the Simulator.
 

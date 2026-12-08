@@ -26,13 +26,13 @@ struct TestLocationsMapper {
         #expect(!location.userCreated)
     }
 
-    @Test("Uses a dash when the name is missing")
+    @Test("Keeps a missing name empty")
     func mapsMissingName() throws {
         let response = LocationsResponse(locations: [LocationAPIModel(name: nil, lat: 52.37, long: 4.89)])
 
         let location = try #require(LocationsMapper.map(response: response).first)
 
-        #expect(location.name == "-")
+        #expect(location.name == nil)
     }
 
     @Test("Keeps the order of the response")

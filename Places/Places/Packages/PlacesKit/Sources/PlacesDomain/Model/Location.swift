@@ -9,7 +9,7 @@ import Foundation
 
 public struct Location: Sendable, Hashable, Identifiable {
     public let id: UUID
-    public let name: String
+    public let name: String?
     public let longitude: Double
     public let latitude: Double
     public let createDate: Date
@@ -17,7 +17,7 @@ public struct Location: Sendable, Hashable, Identifiable {
 
     public init(
         id: UUID = UUID(),
-        name: String,
+        name: String?,
         longitude: Double,
         latitude: Double,
         createDate: Date,

@@ -28,13 +28,11 @@ let package = Package(
         .package(url: "https://github.com/nalexn/ViewInspector", from: "0.10.5"),
     ],
     targets: [
-        // Entities, repository protocols and domain errors. Depends on nothing.
         .target(
             name: "PlacesDomain",
             swiftSettings: swiftSettings,
             plugins: swiftLintPlugins
         ),
-        // Implements the domain protocols: JSON models, mapping and Networking.
         .target(
             name: "PlacesData",
             dependencies: [
@@ -44,18 +42,11 @@ let package = Package(
             swiftSettings: swiftSettings,
             plugins: swiftLintPlugins
         ),
-        // View models (and views). Only knows the domain; runs on the main actor by default.
         .target(
             name: "PlacesPresentation",
             dependencies: ["PlacesDomain"],
             resources: [.process("Resources")],
             swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)],
-            plugins: swiftLintPlugins
-        ),
-        .testTarget(
-            name: "PlacesDomainTests",
-            dependencies: ["PlacesDomain"],
-            swiftSettings: swiftSettings,
             plugins: swiftLintPlugins
         ),
         .testTarget(

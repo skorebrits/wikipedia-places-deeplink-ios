@@ -55,6 +55,28 @@ struct TestPlacesViewModel {
         #expect(sut.suggestedRows.map(\.id) == [amsterdam.id])
     }
 
+    @Test("Shows a placeholder for a location without a name")
+    func mapsUnnamedRow() async throws {
+        let unnamed = Location(
+            name: nil,
+            longitude: -3.7495758,
+            latitude: 40.4380638,
+            createDate: Date(),
+            userCreated: false
+        )
+        let sut = PlacesViewModel(
+            repository: PreviewLocationsRepository(locations: [unnamed]),
+            launcher: PreviewLocationLauncher(),
+            strings: strings
+        )
+
+        await sut.load()
+
+        let row = try #require(sut.suggestedRows.first)
+        #expect(row.name == strings.placesNameUnnamed)
+        #expect(row.accessibilityLabel.hasPrefix(strings.placesNameUnnamed))
+    }
+
     @Test("Maps a location to a row")
     func mapsRow() async throws {
         let sut = PlacesViewModel(

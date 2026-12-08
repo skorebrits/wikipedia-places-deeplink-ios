@@ -443,6 +443,23 @@
         }
       }
     },
+    "places.name.unnamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unnamed place"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naamloze plaats"
+          }
+        }
+      }
+    },
     "places.row.hint": {
       "extractionState": "manual",
       "localizations": {

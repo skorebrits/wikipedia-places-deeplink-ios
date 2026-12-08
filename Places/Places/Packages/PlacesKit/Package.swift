@@ -18,24 +18,58 @@ let package = Package(
         .macOS("27.0"),
     ],
     products: [
-        .library(
-            name: "PlacesKit",
-            targets: ["PlacesKit"]
-        ),
+        .library(name: "PlacesDomain", targets: ["PlacesDomain"]),
+        .library(name: "PlacesData", targets: ["PlacesData"]),
+        .library(name: "PlacesPresentation", targets: ["PlacesPresentation"]),
     ],
     dependencies: [
+        .package(path: "../Networking"),
         .package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "0.65.1"),
     ],
     targets: [
+        // Entities, repository protocols and domain errors. Depends on nothing.
         .target(
-            name: "PlacesKit",
+            name: "PlacesDomain",
+            swiftSettings: swiftSettings,
+            plugins: swiftLintPlugins
+        ),
+        // Implements the domain protocols: JSON models, mapping and Networking.
+        .target(
+            name: "PlacesData",
+            dependencies: [
+                "PlacesDomain",
+                .product(name: "Networking", package: "Networking"),
+            ],
+            swiftSettings: swiftSettings,
+            plugins: swiftLintPlugins
+        ),
+        // View models (and views). Only knows the domain; runs on the main actor by default.
+        .target(
+            name: "PlacesPresentation",
+            dependencies: ["PlacesDomain"],
+            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)],
+            plugins: swiftLintPlugins
+        ),
+        .testTarget(
+            name: "PlacesDomainTests",
+            dependencies: ["PlacesDomain"],
             swiftSettings: swiftSettings,
             plugins: swiftLintPlugins
         ),
         .testTarget(
-            name: "PlacesKitTests",
-            dependencies: ["PlacesKit"],
+            name: "PlacesDataTests",
+            dependencies: [
+                "PlacesData",
+                "PlacesDomain",
+                .product(name: "Networking", package: "Networking"),
+            ],
             swiftSettings: swiftSettings,
+            plugins: swiftLintPlugins
+        ),
+        .testTarget(
+            name: "PlacesPresentationTests",
+            dependencies: ["PlacesPresentation"],
+            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)],
             plugins: swiftLintPlugins
         ),
     ]

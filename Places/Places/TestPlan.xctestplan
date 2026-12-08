@@ -16,8 +16,22 @@
     {
       "target" : {
         "containerPath" : "container:Places\/Packages\/PlacesKit",
-        "identifier" : "PlacesKitTests",
-        "name" : "PlacesKitTests"
+        "identifier" : "PlacesDomainTests",
+        "name" : "PlacesDomainTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Places\/Packages\/PlacesKit",
+        "identifier" : "PlacesDataTests",
+        "name" : "PlacesDataTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Places\/Packages\/PlacesKit",
+        "identifier" : "PlacesPresentationTests",
+        "name" : "PlacesPresentationTests"
       }
     },
     {

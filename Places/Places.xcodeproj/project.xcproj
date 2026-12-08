@@ -54,7 +54,13 @@
           "product-name": "Networking",
           "build-phase": { "build-phase": "frameworks" },
         }, {
-          "product-name": "PlacesKit",
+          "product-name": "PlacesDomain",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "PlacesData",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "PlacesPresentation",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],

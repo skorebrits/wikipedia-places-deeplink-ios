@@ -20,13 +20,8 @@ public struct WikipediaLocationLauncher: LocationLauncher {
         self.urlOpener = urlOpener
     }
 
-    public func canLaunch(location: Location) -> Bool {
-        guard let url = WikipediaURLMapper.map(location: location) else { return false }
-        return urlOpener.canOpenURL(url)
-    }
-
-    public func launch(location: Location) async {
-        guard let url = WikipediaURLMapper.map(location: location), urlOpener.canOpenURL(url) else { return }
-        _ = await urlOpener.open(url, options: [:])
+    public func launch(location: Location) async -> Bool {
+        guard let url = WikipediaURLMapper.map(location: location), urlOpener.canOpenURL(url) else { return false }
+        return await urlOpener.open(url, options: [:])
     }
 }

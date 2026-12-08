@@ -7,6 +7,5 @@
 
 @MainActor
 public protocol LocationLauncher {
-    func canLaunch(location: Location) -> Bool
-    func launch(location: Location) async
+    func launch(location: Location) async -> Bool
 }

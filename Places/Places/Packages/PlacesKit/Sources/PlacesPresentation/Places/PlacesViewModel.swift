@@ -70,11 +70,10 @@ final class PlacesViewModel {
 
     func launch(id: LocationRowView.ViewData.ID) async {
         guard let location = locations.first(where: { $0.id == id }) else { return }
-        guard launcher.canLaunch(location: location) else {
+        guard await launcher.launch(location: location) else {
             isShowingWikipediaAlert = true
             return
         }
-        await launcher.launch(location: location)
     }
 
     private func updateRows() async {

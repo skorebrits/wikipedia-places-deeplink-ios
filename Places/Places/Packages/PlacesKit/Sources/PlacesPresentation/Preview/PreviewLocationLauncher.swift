@@ -16,11 +16,9 @@ final class PreviewLocationLauncher: LocationLauncher {
         self.canLaunch = canLaunch
     }
 
-    func canLaunch(location: Location) -> Bool {
-        canLaunch
-    }
-
-    func launch(location: Location) async {
+    func launch(location: Location) async -> Bool {
+        guard canLaunch else { return false }
         launchedLocations.append(location)
+        return true
     }
 }

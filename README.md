@@ -12,6 +12,8 @@ The `Wikipedia` folder is based on a clone of [wikimedia/wikipedia-ios](https://
 ## Places project configuration
 The `Places` app is created with Xcode 27.2 and targets iOS 27.0 (iPhone and iPad).
 
+> **Requires Xcode 27 or later.** The project uses the new JSON-based Xcode project format (`Places.xcodeproj/project.xcproj`), which earlier Xcode versions can't open. The Swift packages also use `swift-tools-version: 6.4`.
+
 Swift concurrency build settings:
 
 | Setting | Value | Effect |

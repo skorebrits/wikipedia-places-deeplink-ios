@@ -23,17 +23,10 @@ struct TestWikipediaLocationLauncher {
     )
 
     @Test("Uses the system to open URLs by default")
-    func usesSystemByDefault() {
+    func usesSystemByDefault() async {
         let sut = WikipediaLocationLauncher()
 
-        #expect(!sut.canLaunch(location: location))
-    }
-
-    @Test("Can launch when Wikipedia is installed", arguments: [true, false])
-    func canLaunch(installed: Bool) {
-        let sut = WikipediaLocationLauncher(urlOpener: StubURLOpener(canOpen: installed))
-
-        #expect(sut.canLaunch(location: location) == installed)
+        #expect(await !sut.launch(location: location))
     }
 
     @Test("Opens the Wikipedia places URL")
@@ -41,8 +34,9 @@ struct TestWikipediaLocationLauncher {
         let urlOpener = StubURLOpener(canOpen: true)
         let sut = WikipediaLocationLauncher(urlOpener: urlOpener)
 
-        await sut.launch(location: location)
+        let isLaunched = await sut.launch(location: location)
 
+        #expect(isLaunched)
         #expect(urlOpener.openedURLs.map(\.absoluteString) == ["wikipedia://places?lat=52.37&lon=4.89"])
     }
 
@@ -51,8 +45,9 @@ struct TestWikipediaLocationLauncher {
         let urlOpener = StubURLOpener(canOpen: false)
         let sut = WikipediaLocationLauncher(urlOpener: urlOpener)
 
-        await sut.launch(location: location)
+        let isLaunched = await sut.launch(location: location)
 
+        #expect(!isLaunched)
         #expect(urlOpener.openedURLs.isEmpty)
     }
 }

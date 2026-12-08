@@ -13,7 +13,7 @@ import PlacesDomain
 
 struct TestWikipediaURLMapper {
 
-    @Test("Maps a location to a Wikipedia places URL")
+    @Test("Maps a location to a Wikipedia places URL rounded to 6 decimals")
     func mapsURL() {
         let location = Location(
             name: "Amsterdam",
@@ -25,7 +25,7 @@ struct TestWikipediaURLMapper {
 
         let url = WikipediaURLMapper.map(location: location)
 
-        #expect(url?.absoluteString == "wikipedia://places?lat=52.3547498&lon=4.8339215")
+        #expect(url?.absoluteString == "wikipedia://places?lat=52.35475&lon=4.833922")
     }
 
     @Test("Keeps negative coordinates")
@@ -40,6 +40,30 @@ struct TestWikipediaURLMapper {
 
         let url = WikipediaURLMapper.map(location: location)
 
-        #expect(url?.absoluteString == "wikipedia://places?lat=40.4380638&lon=-3.7495758")
+        #expect(url?.absoluteString == "wikipedia://places?lat=40.438064&lon=-3.749576")
+    }
+
+    @Test("Writes small coordinates without scientific notation")
+    func mapsSmallCoordinates() {
+        let location = Location(
+            name: "Null Island",
+            longitude: -0.0001,
+            latitude: 0.00001,
+            createDate: Date(),
+            userCreated: true
+        )
+
+        let url = WikipediaURLMapper.map(location: location)
+
+        #expect(url?.absoluteString == "wikipedia://places?lat=0.00001&lon=-0.0001")
+    }
+
+    @Test("Writes whole coordinates without decimals")
+    func mapsWholeCoordinates() {
+        let location = Location(name: "Edge", longitude: -180, latitude: 90, createDate: Date(), userCreated: true)
+
+        let url = WikipediaURLMapper.map(location: location)
+
+        #expect(url?.absoluteString == "wikipedia://places?lat=90&lon=-180")
     }
 }

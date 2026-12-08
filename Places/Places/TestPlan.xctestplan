@@ -1,0 +1,39 @@
+{
+  "configurations" : [
+    {
+      "id" : "12B43F2D-B370-4314-A589-5D76F87A5A72",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "testInteropMode" : "complete",
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Places\/Packages\/PlacesKit",
+        "identifier" : "PlacesDataTests",
+        "name" : "PlacesDataTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Places\/Packages\/PlacesKit",
+        "identifier" : "PlacesPresentationTests",
+        "name" : "PlacesPresentationTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Places\/Packages\/Networking",
+        "identifier" : "NetworkingTests",
+        "name" : "NetworkingTests"
+      }
+    }
+  ],
+  "version" : 1
+}

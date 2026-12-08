@@ -1,0 +1,2 @@
+# Uses the shared Places configuration.
+parent_config: ../../../.swiftlint.yml
